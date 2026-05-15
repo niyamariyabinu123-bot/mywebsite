@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Resource Coordinator | Community Portal</title>
+    <style>
+        :root {
+            --primary-red: #d9534f;
+            --primary-green: #5cb85c;
+            --dark-blue: #2c3e50;
+            --light-gray: #f8f9fa;
+            --accent-blue: #3498db;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-gray);
+            color: #333;
+        }
+
+        /* Hero Section with Updated Image */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                        url('https://images.unsplash.com/photo-1509099836639-18ba1795216d?q=80&w=1350&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .hero h1 { margin: 0; font-size: 2.5rem; letter-spacing: 1px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .hero p { font-size: 1.2rem; opacity: 0.9; margin-top: 10px; }
+
+        .container {
+            max-width: 850px;
+            margin: -50px auto 40px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 12px;
+        }
+
+        .section-header img { width: 35px; height: 35px; border-radius: 5px; }
+
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--dark-blue); }
+        input, select {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        
+        input:focus { border-color: var(--accent-blue); outline: none; }
+
+        button {
+            background: var(--dark-blue);
+            color: white;
+            border: none;
+            padding: 16px;
+            width: 100%;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover { background: #1a252f; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        /* Entry Cards Styling */
+        .entry {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .entry:hover { transform: scale(1.01); }
+
+        .entry img {
+            width: 65px;
+            height: 65px;
+            border-radius: 10px;
+            margin-right: 20px;
+            object-fit: cover;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .entry.need { border-left: 8px solid var(--primary-red); }
+        .entry.offer { border-left: 8px solid var(--primary-green); }
+
+        .entry-info { flex-grow: 1; }
+        .entry-info h4 { margin: 0; color: #2d3436; font-size: 1.1rem; }
+        .entry-info p { margin: 4px 0 0; font-size: 0.9rem; color: #636e72; }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 5px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+        .badge-need { background: var(--primary-red); }
+        .badge-offer { background: var(--primary-green); }
+
+    </style>
+</head>
+<body>
+
+<section class="hero">
+    <h1>Local Disaster Resource Coordinator</h1>
+    <p>Real-time community support when it matters most.</p>
+</section>
+
+<div class="container">
+    <div class="card">
+        <div class="section-header">
+            <img src="https://img.icons8.com/fluency/48/plus-math.png" alt="post-icon">
+            <h2>Add Community Record</h2>
+        </div>
+        
+        <label>Status</label>
+        <select id="type">
+            <option value="Need">Requesting Help (Urgent)</option>
+            <option value="Offer">Offering Resources (Volunteer)</option>
+        </select>
+
+        <label>Supply or Resource</label>
+        <input type="text" id="resource" placeholder="e.g. 5L Clean Water, First Aid Kit, Insulin">
+
+        <label>Specific Location</label>
+        <input type="text" id="location" placeholder="e.g. Block 4, Community Center, East Wing">
+
+        <button onclick="postEntry()">Submit to Coordinator</button>
+    </div>
+
+    <div class="card">
+        <div class="section-header">
+            <h2>Live Resource Feed</h2>
+        </div>
+        <div id="board">
+            <div style="text-align: center; padding: 20px;">
+                <img src="https://img.icons8.com/bubbles/100/box.png" alt="empty" style="opacity: 0.5;">
+                <p style="color: #999;">Waiting for community updates...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const database = [];
+
+    // Updated high-resolution Unsplash images for Needs vs Offers
+    const icons = {
+        Need: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?q=80&w=200&auto=format&fit=crop", // Medical/Help
+        Offer: "https://images.unsplash.com/photo-1593113598332-cd288d649433?q=80&w=200&auto=format&fit=crop" // Aid/Donation
+    };
+
+    function postEntry() {
+        const item = document.getElementById('resource').value;
+        const type = document.getElementById('type').value;
+        const loc = document.getElementById('location').value;
+
+        if(!item || !loc) {
+            alert("Crisis data requires a resource name and location.");
+            return;
+        }
+
+        const entry = {
+            id: Date.now(),
+            item, type, loc,
+            img: icons[type],
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+        };
+
+        database.unshift(entry);
+        render();
+        
+        document.getElementById('resource').value = '';
+        document.getElementById('location').value = '';
+    }
+
+    function render() {
+        const board = document.getElementById('board');
+        board.innerHTML = database.map(e => `
+            <div class="entry ${e.type.toLowerCase()}">
+                <img src="${e.img}" alt="category-thumbnail">
+                <div class="entry-info">
+                    <h4>${e.item}</h4>
+                    <p>📍 ${e.loc} • 🕒 ${e.time}</p>
+                </div>
+                <span class="badge badge-${e.type.toLowerCase()}">${e.type}</span>
+            </div>
+        `).join('');
+    }
+</script>
+
+</body>
+</html>
